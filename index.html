@@ -260,18 +260,20 @@ function renderStudent(){
       const a=h("div","a"),inp=h("input");
       inp.type="text";inp.autocomplete="off";inp.spellcheck=false;inp.setAttribute("autocapitalize","none");inp.setAttribute("autocorrect","off");
       inp.setAttribute("aria-label",`${c*half+p+1}번 답`);
-      inp.value=cur.ans[wi]||"";
+      inp.value=cur.ans[wi]||"";inp.dataset.wi=wi;
       const mark=ok=>{row.classList.add(ok?"ok":"bad");no.textContent=ok?"✓":"✗";inp.readOnly=true;
         if(!ok)a.append(h("span","fix",lang==="ko"?w.ko.join(" / "):w.en.join(" = ")))};
       if(cur.st[wi]!==undefined)mark(cur.st[wi]);
-      inp.oninput=()=>{cur.ans[wi]=inp.value;saveP()};
+      inp.oninput=()=>{if(+inp.dataset.g>Date.now()){inp.value=inp.dataset.k||"";return}cur.ans[wi]=inp.value;saveP()};
       inp.onkeydown=e=>{
         if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;
         e.preventDefault();
         const v=norm(inp.value);if(!v||inp.readOnly)return;
         const ok=(lang==="ko"?w.ko:w.en).map(norm).includes(v);
-        cur.ans[wi]=inp.value;cur.st[wi]=ok;saveP();mark(ok);upd();
-        const nx=inputs.find(x=>!x.readOnly);if(nx)nx.focus();
+        const shown=inp.value;cur.ans[wi]=shown;cur.st[wi]=ok;saveP();mark(ok);upd();
+        const nx=inputs.find(x=>!x.readOnly);
+        if(nx){nx.dataset.k=nx.value;nx.dataset.g=Date.now()+250;nx.focus();
+          setTimeout(()=>{nx.value=nx.dataset.k;cur.ans[nx.dataset.wi]=nx.dataset.k;inp.value=shown;saveP()},260)}
       };
       inputs.push(inp);a.append(inp);row.append(no,q,a);col.append(row);
     });
